@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Usuarios</h2>
+
+<input id="nombre" placeholder="Nombre">
+<button onclick="agregar()">Agregar</button>
+
+<ul id="lista"></ul>
+
+<script>
+const API = "/usuarios";
+
+async function cargar(){
+    const res = await fetch(API);
+    const data = await res.json();
+
+    lista.innerHTML = "";
+
+    data.forEach(u => {
+        lista.innerHTML += `
+            <li>
+                ${u.nombre}
+                <button onclick="eliminar(${u.id})">X</button>
+            </li>
+        `;
+    });
+}
+
+async function agregar(){
+    await fetch(API, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({nombre: nombre.value})
+    });
+
+    nombre.value="";
+    cargar();
+}
+
+async function eliminar(id){
+    await fetch(API+"/"+id, {method:"DELETE"});
+    cargar();
+}
+
+cargar();
+</script>
+
+</body>
+</html>
